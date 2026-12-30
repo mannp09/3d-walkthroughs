@@ -1,0 +1,13 @@
+{
+  "name": "3d-walkthroughs",
+  "version": "1.0.0",
+  "description": "Six narrated 3D walkthroughs, drawn live in the browser: four buildings, a computer chip and the power grid.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Mann Patel (https://mannp.com)",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "start": "npx --yes serve ."
+  }
+}

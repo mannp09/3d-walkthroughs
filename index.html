@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>3D Walkthroughs</title>
+  <meta name="description" content="Six narrated 3D walkthroughs, drawn live in your browser: the Lotus Temple, Laxmi Vilas Palace, the Kailasa temple, Chand Baori, a computer chip and the power grid.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="3D Walkthroughs">
+  <meta property="og:description" content="Four buildings, a computer chip and the power grid, each explained in about a minute and drawn live in 3D.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mannp09.github.io/3d-walkthroughs/">
+  <meta property="og:image" content="https://mannp09.github.io/3d-walkthroughs/preview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+  <header>
+    <h1>3D Walkthroughs</h1>
+    <p>Press play and watch each one come together. Pause anywhere, then drag to look around.</p>
+  </header>
+  <main>
+    <section aria-labelledby="buildings">
+      <h2 id="buildings">Buildings</h2>
+      <div class="grid">
+        <a class="card" href="lotus-temple/"><span class="shot"><img src="lotus-temple/still.webp" width="1200" height="750" alt=""></span><h3>Lotus Temple</h3><p>One petal becomes twenty seven, and a hall open to every faith.</p><small>New Delhi, India <span>1:09</span></small></a>
+        <a class="card" href="laxmi-vilas-palace/"><span class="shot"><img src="laxmi-vilas-palace/still.webp" width="1200" height="750" alt=""></span><h3>Laxmi Vilas Palace</h3><p>A palace folds in on itself to show how many places it holds.</p><small>Vadodara, India <span>1:24</span></small></a>
+        <a class="card" href="kailasa-temple/"><span class="shot"><img src="kailasa-temple/still.webp" width="1200" height="750" alt="" loading="lazy"></span><h3>Kailasa Temple</h3><p>A whole temple cut out of one cliff, from the top down.</p><small>Ellora, India <span>1:17</span></small></a>
+        <a class="card" href="chand-baori-stepwell/"><span class="shot"><img src="chand-baori-stepwell/still.webp" width="1200" height="750" alt="" loading="lazy"></span><h3>Chand Baori Stepwell</h3><p>A plain well becomes thirteen levels and about 3,500 steps.</p><small>Rajasthan, India <span>1:26</span></small></a>
+      </div>
+    </section>
+    <section aria-labelledby="everyday">
+      <h2 id="everyday">How Things Work</h2>
+      <div class="grid">
+        <a class="card" href="how-a-chip-is-made/"><span class="shot"><img src="how-a-chip-is-made/still.webp" width="1200" height="750" alt="" loading="lazy"></span><h3>How A Chip Is Made</h3><p>From a pile of sand to the chip in your phone, in one trip.</p><small>Technology <span>1:31</span></small></a>
+        <a class="card" href="how-the-light-turns-on/"><span class="shot"><img src="how-the-light-turns-on/still.webp" width="1200" height="750" alt="" loading="lazy"></span><h3>How The Light Turns On</h3><p>Follow the wire from a light switch back to the power plant.</p><small>Energy <span>1:30</span></small></a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Made by <a href="https://mannp.com">Mann Patel</a>. <a href="https://github.com/mannp09/3d-walkthroughs">Code and sources on GitHub</a>. Sizes are close, not exact.</p>
+  </footer>
+  <script type="module" src="gallery.js"></script>
+</body>
+</html>
