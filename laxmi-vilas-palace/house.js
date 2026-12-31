@@ -26,9 +26,9 @@ export function surprises(low) {
     ],
     O = new T.Object3D(),
     R = rng(17);
-  // three corridors one over another; in the middle one down is up
+  // three corridors one over another; all the right way up here
   for (let f = 0; f < 3; f++) {
-    const inv = f === 1,
+    const inv = false,
       y0 = f * F,
       fy = (h) => (inv ? y0 + F - h : y0 + h),
       q = (o) => L.push({ ...o, at: [o.at[0], fy(o.at[1]), o.at[2]], r: inv ? [(o.r?.[0] || 0) + PI, o.r?.[1] || 0, o.r?.[2] || 0] : o.r });
@@ -83,13 +83,13 @@ export function surprises(low) {
     uni: { uB },
     head: 'uniform float uB;',
     frag: 'diffuseColor.rgb*=.84+.28*fb(vP*1.9);if(vN0.z>.5&&vP.z<-3.43&&abs(vP.x)<10.2){vec2 q=vec2(vP.x,vP.y)/.5;q.x+=.5*mod(floor(q.y),2.);q=fract(q)-.5;float r=length(q),a=atan(q.y,q.x);diffuseColor.rgb*=1.+.16*(1.-smoothstep(-.02,.02,r-.24-.07*cos(a*6.)))-.1*(1.-smoothstep(.07,.1,r));}',
-    glow: `{float f=clamp(floor(vP.y/4.6),0.,2.),x=vP.x,b=floor(x/3.+.5),bx=b*3.,ord=abs(f-1.)<.5?-b:b,on=smoothstep(0.,.35,uB-(f*2.2+(ord+3.)*.32));vec3 L=vec3(bx,f*4.6+(abs(f-1.)<.5?1.5:3.1),-1.7)-vP;float d=length(L);if(abs(vP.x)<10.2&&vP.y>-.1&&vP.y<13.9)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.70,.36)*(.09+on*(.16+3.*(.35+.65*abs(dot(normalize(L),vN0)))/(1.+d*d*.6)));}`,
+    glow: `{float f=clamp(floor(vP.y/4.6),0.,2.),x=vP.x,b=floor(x/3.+.5),bx=b*3.,ord=abs(f-1.)<.5?-b:b,on=smoothstep(0.,.35,uB-(f*2.2+(ord+3.)*.32));vec3 L=vec3(bx,f*4.6+3.1,-1.7)-vP;float d=length(L);if(abs(vP.x)<10.2&&vP.y>-.1&&vP.y<13.9)totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.70,.36)*(.09+on*(.16+3.*(.35+.65*abs(dot(normalize(L),vN0)))/(1.+d*d*.6)));}`,
   });
   const h = mesh(L);
   h.material = HM;
   g.add(h);
   const bl = [];
-  for (let f = 0; f < 3; f++) for (let b = -3; b <= 3; b++) bl.push({ p: [b * 3, f * F + (f === 1 ? 1.5 : 3.1), -1.7], f, b });
+  for (let f = 0; f < 3; f++) for (let b = -3; b <= 3; b++) bl.push({ p: [b * 3, f * F + 3.1, -1.7], f, b });
   const bg = join([
       { g: S(0.25, 14), at: [0, 0, 0] },
       { g: C(0.06, 0.09, 0.16, 8), at: [0, 0.2, 0], c: '#c99a3e' },
@@ -104,7 +104,7 @@ export function surprises(low) {
     BI = new T.InstancedMesh(bg, bm, bl.length);
   bl.forEach((l, i) => {
     O.position.set(...l.p);
-    O.rotation.set(l.f === 1 ? PI : 0, 0, 0);
+    O.rotation.set(0, 0, 0);
     O.scale.set(1, 1, 1);
     O.updateMatrix();
     BI.setMatrixAt(i, O.matrix);
@@ -150,6 +150,70 @@ export function surprises(low) {
     I.rotation.x = PI;
     I.position.y = F * 2 - 0.2;
     g.add(I);
+  }
+  // the stairs: one flight a floor, back and forth, a step at a time. g.climb(k): how much of it is there, 0 to 1
+  {
+    const N = 20,
+      sx = 0.43,
+      sy = F / N,
+      st = join([
+        { g: B(sx + 0.05, 0.07, 1.3), at: [0, sy - 0.03, 0], c: '#f7efe0' },
+        { g: B(sx, sy, 1.24), at: [0, sy / 2 - 0.05, 0], c: '#e6d8bf' },
+        { g: B(sx + 0.07, 0.03, 0.74), at: [0, sy + 0.015, 0], c: '#a3202c' },
+        { g: B(0.03, sy, 0.74), at: [-sx / 2 - 0.03, sy / 2, 0], c: '#a3202c' },
+        { g: B(sx + 0.02, 0.3, 0.1), at: [0, -0.16, 0.6], c: '#d9c49c' },
+        { g: C(0.035, 0.05, 0.8, 8), at: [0, sy + 0.4, 0.58], c: '#e2b04a' },
+      ]),
+      rl = join([{ g: B(Math.hypot(sx, sy) + 0.03, 0.09, 0.12), at: [0, sy + 0.82, 0.58], r: [0, 0, Math.atan(sy / sx)], c: '#7a3f22' }]),
+      nw = join([
+        { g: C(0.12, 0.15, 1.3, 12), at: [0, 0.65, 0.58], c: '#f3e6cb' },
+        { g: S(0.2, 14), at: [0, 1.4, 0.58], c: '#e2b04a' },
+      ]);
+    const mt = bendy(vc({ roughness: 0.45 }), {
+        key: 'steps',
+        uni: { uB },
+        head: 'uniform float uB;',
+        glow: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.82,.6)*(.2+.22*smoothstep(1.,6.,uB));',
+      }),
+      Q = [];
+    for (let f = 0; f < 3; f++) {
+      const d = f % 2 ? -1 : 1;
+      for (let i = 0; i < N; i++) Q.push([d * (-N / 2 + i + 0.5) * sx + 0.2, f * F + 0.16 + i * sy, d]);
+    }
+    const A = [st, rl].map((q) => {
+        const m = new T.InstancedMesh(q, mt, Q.length);
+        m.castShadow = m.receiveShadow = true;
+        m.frustumCulled = false;
+        g.add(m);
+        return m;
+      }),
+      PO = [];
+    for (let f = 0; f < 3; f++) {
+      const d = f % 2 ? -1 : 1;
+      PO.push([d * (-N / 2 - 0.15) * sx + 0.2, f * F + 0.16, (f * N) / 60], [d * (N / 2 + 0.3) * sx + 0.2, (f + 1) * F + 0.16, ((f + 1) * N) / 60]);
+    }
+    const pm = new T.InstancedMesh(nw, mt, PO.length);
+    pm.castShadow = true;
+    pm.frustumCulled = false;
+    g.add(pm);
+    g.climb = (k) => {
+      Q.forEach((q, i) => {
+        const e = ease(0, 1, cl(k * 66 - i, 0, 6) / 6);
+        O.position.set(q[0], q[1] - (1 - e) * 0.9, 0.75);
+        O.rotation.set(0, 0, 0);
+        O.scale.set(q[2], max(e, 0.001), max(e, 0.001));
+        O.updateMatrix();
+        for (const m of A) m.setMatrixAt(i, O.matrix);
+      });
+      PO.forEach((q, i) => {
+        const e = max(0.001, ease(0, 0.05, k - q[2] * 0.92));
+        O.position.set(q[0], q[1], 0.75);
+        O.scale.set(e, e, e);
+        O.updateMatrix();
+        pm.setMatrixAt(i, O.matrix);
+      });
+      for (const m of [...A, pm]) m.instanceMatrix.needsUpdate = true;
+    };
   }
   // outer stone frame
   {

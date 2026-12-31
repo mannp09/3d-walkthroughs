@@ -9,6 +9,7 @@ export const V4 = () => new T.Vector4(1e6, 1, 0, 0),
     uRad: { value: 0 },
     uG: { value: new T.Matrix4() },
     uRise: { value: 999 },
+    uTow: { value: 999 },
     uLit: { value: 0 },
     uPlan: { value: 0 },
     uWorld: { value: 0 },
@@ -36,7 +37,8 @@ export const V4 = () => new T.Vector4(1e6, 1, 0, 0),
   t.needsUpdate = true;
   U.uNz.value = t;
 }
-const HEAD = `uniform vec4 uP[3],uN[3],uAx;uniform float uRad,uRise;uniform mat4 uG;
+const HEAD = `uniform vec4 uP[3],uN[3],uAx;uniform float uRad,uRise,uTow;uniform mat4 uG;
+float RZ(vec2 p){return abs(p.x+28.2)<6.7&&abs(p.y+10.7)<6.7?min(uRise,uTow):uRise;}
 float sincB(float x){return abs(x)<.02?1.-x*x/6.:sin(x)/x;}
 vec3 bend(vec3 p,out mat3 R){vec2 q=p.xz-uAx.xy,d=uAx.zw;float l=0.,s;if(uRad>.5){s=length(q);d=s>1e-4?q/s:vec2(1.,0.);}else{s=dot(q,d);l=dot(q,vec2(-d.y,d.x));}
  float g=s<0.?-1.:1.,a=abs(s),X=0.,Y=0.,at=0.,h=0.;for(int i=0;i<3;i++){vec4 H=g>0.?uP[i]:uN[i];float r=min(a,H.x)-at;if(r>0.){X+=r*cos(h);Y+=r*sin(h);at+=r;}float c=clamp(a-H.x,0.,H.y);if(c>0.){float e=c/H.y*H.z,k=c*sincB(e*.5);X+=k*cos(h+e*.5);Y+=k*sin(h+e*.5);h+=e;at+=c;}}
@@ -48,7 +50,7 @@ varying vec3 vL,vO,vW,vP,vN0;varying float vR;
 #ifdef USE_INSTANCING
 lp=instanceMatrix*lp;vR=fract(sin(dot(instanceMatrix[3].xyz,vec3(12.9898,78.233,37.719)))*43758.547);
 #endif
-vP=transformed;vN0=vec3(0.,1.,0.);vL=lp.xyz;${rise ? 'lp.y=min(lp.y,uRise);' : ''}lp=modelMatrix*lp;vW=lp.xyz;mat3 bR;lp.xyz=bend(lp.xyz,bR);vec4 mvPosition=viewMatrix*lp;gl_Position=projectionMatrix*mvPosition;
+vP=transformed;vN0=vec3(0.,1.,0.);vL=lp.xyz;${rise ? 'lp.y=min(lp.y,RZ(lp.xz));' : ''}lp=modelMatrix*lp;vW=lp.xyz;mat3 bR;lp.xyz=bend(lp.xyz,bR);vec4 mvPosition=viewMatrix*lp;gl_Position=projectionMatrix*mvPosition;
 ${
   depth
     ? 'vO=oN;'
@@ -63,10 +65,11 @@ vNormal=normalize(transformedNormal);
 #endif`
 }`;
 // noise every surface can use, so no big face is ever one flat colour
-export const NOISE = `uniform highp sampler3D uNz;uniform float uRise,uLit,uPlan,uWorld,uT,uGlass,uCut;uniform vec3 uSunV;varying vec3 vL,vO,vW,vP,vN0;varying float vR;
+export const NOISE = `uniform highp sampler3D uNz;uniform float uRise,uTow,uLit,uPlan,uWorld,uT,uGlass,uCut;uniform vec3 uSunV;varying vec3 vL,vO,vW,vP,vN0;varying float vR;
 vec3 rgb(float r,float g,float b){return pow(vec3(r,g,b),vec3(2.2));}
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return textureLod(uNz,(i+f+.5)/64.,0.).r;}
-float fb(vec3 p){return n3(p)*.55+n3(p*2.1+7.)*.3+n3(p*4.3+3.)*.15;}float ln(float x,float w){float d=abs(fract(x-.5)-.5),f=fwidth(x);return(1.-smoothstep(w,w+f*1.2,d))*(1.-smoothstep(.25,.7,f));}
+float fb(vec3 p){return n3(p)*.55+n3(p*2.1+7.)*.3+n3(p*4.3+3.)*.15;}float RZ(vec2 p){return abs(p.x+28.2)<6.7&&abs(p.y+10.7)<6.7?min(uRise,uTow):uRise;}
+float ln(float x,float w){float d=abs(fract(x-.5)-.5),f=fwidth(x);return(1.-smoothstep(w,w+f*1.2,d))*(1.-smoothstep(.25,.7,f));}
 `;
 let id = 0;
 // give a material the bend. frag: colour work, glow: light it gives off, rise: grows out of the ground with uRise
@@ -86,11 +89,11 @@ export function bendy(m, { frag = '', glow = '', head = '', rise = false, uni = 
       .replace('#include <common>', '#include <common>\n' + NOISE + head)
       .replace(
         '#include <color_fragment>',
-        `#include <color_fragment>\n${rise === 'open' ? 'if(vL.y>uRise)discard;' : ''}${frag || 'diffuseColor.rgb*=.9+.2*fb(vL*1.7);'}${rise === true ? 'if(vL.y>uRise)diffuseColor.rgb=rgb(.90,.78,.58)*(.92+.16*fb(vW*.8));' : ''}`,
+        `#include <color_fragment>\n${rise === 'open' ? 'if(vL.y>RZ(vL.xz))discard;' : ''}${frag || 'diffuseColor.rgb*=.9+.2*fb(vL*1.7);'}${rise === true ? 'if(vL.y>RZ(vL.xz))diffuseColor.rgb=rgb(.90,.78,.58)*(.92+.16*fb(vW*.8));' : ''}`,
       )
       .replace(
         '#include <normal_fragment_maps>',
-        `#include <normal_fragment_maps>\n${rise === true ? 'if(vL.y>uRise)normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);' : ''}`,
+        `#include <normal_fragment_maps>\n${rise === true ? 'if(vL.y>RZ(vL.xz))normal=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz);' : ''}`,
       )
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${glow}`);
   };
@@ -103,7 +106,10 @@ const deep = (rise) => {
       Object.assign(s.uniforms, U);
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + HEAD).replace('#include <project_vertex>', POS(rise, true));
       if (rise === 'open')
-        s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uRise;varying vec3 vL;void main() {if(vL.y>uRise)discard;');
+        s.fragmentShader = s.fragmentShader.replace(
+          'void main() {',
+          'uniform float uRise,uTow;varying vec3 vL;float RZ(vec2 p){return abs(p.x+28.2)<6.7&&abs(p.y+10.7)<6.7?min(uRise,uTow):uRise;}void main() {if(vL.y>RZ(vL.xz))discard;',
+        );
     };
     d.customProgramCacheKey = () => 'd' + rise;
     return d;

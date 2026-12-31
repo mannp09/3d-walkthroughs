@@ -148,7 +148,13 @@ export function stairs(low) {
     for (let c = -9; c <= 8; c++) {
       const x = (c + 0.5 + (r % 2) * 0.5) * bw,
         y = -3 + (r + 0.5) * bh;
-      if (abs(x) > 11.4 || inside(WP, x, y - 6) || inside(DP, x, y) || (abs(x) < 1.5 && y < 0)) continue;
+      if (
+        abs(x) > 11.4 ||
+        [-0.5, 0, 0.5].some((d) => inside(WP, x + d, y - 6) || inside(WP, x + d, y - 6.3) || inside(WP, x + d, y - 5.7)) ||
+        inside(DP, x, y) ||
+        (abs(x) < 1.5 && y < 0)
+      )
+        continue;
       const u = (r / 27) * 0.62 + R() * 0.2;
       st.push({
         q: [x, y, -0.45],
@@ -235,7 +241,16 @@ export function stairs(low) {
         v = (b + 0.5) * 0.78,
         x = (u - v) / 2,
         y = (u + v) / 2 + 3;
-      if (!inside(WP, x, y)) continue;
+      if (
+        ![
+          [0, 0],
+          [0.42, 0],
+          [-0.42, 0],
+          [0, 0.42],
+          [0, -0.42],
+        ].some(([p, q]) => inside(WP, x + p, y + q))
+      )
+        continue;
       const r = (abs(a + 0.5) + abs(b + 0.5) - 1) % 6;
       gl.push({
         q: [x, y + 6, -0.3],
@@ -246,7 +261,7 @@ export function stairs(low) {
         c: GL[r],
       });
     }
-  const dm = new T.CircleGeometry(e * 0.95, 4),
+  const dm = new T.CircleGeometry(0.365, 4),
     GM = bendy(vc({ side: T.DoubleSide, roughness: 0.08, transparent: true, opacity: 0.92 }), {
       key: 'pane2',
       glow: 'totalEmissiveRadiance+=diffuseColor.rgb*(.55+.75*uGlass);',
@@ -274,6 +289,26 @@ export function stairs(low) {
     },
     dl = leaf(-1),
     dr2 = leaf(1);
+  // the room it stands in: plain stone sides and a wooden ceiling, which let the sun through so the hall stays bright
+  {
+    const L = [{ g: B(24, 0.3, 34), at: [0, 13.7, 16], c: '#6b3f22' }];
+    for (let i = 0; i < 9; i++) L.push({ g: B(24, 0.6, 0.55), at: [0, 13.35, 1 + i * 3.6], c: '#8a5630' });
+    for (let i = -3; i <= 3; i++) L.push({ g: B(0.45, 0.45, 34), at: [i * 3.4, 13.4, 16], c: '#7d4b29' });
+    L.push({ g: B(24, 0.5, 0.7), at: [0, 13.1, 0.2], c: '#e2c48e' });
+    const c = new T.Mesh(join(L), bendy(vc({ side: T.DoubleSide }), { key: 'ceil', glow: 'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.8,.55)*.55;' }));
+    c.castShadow = false;
+    g.add(c);
+    const W = [];
+    for (const s of [-1, 1])
+      W.push(
+        { g: B(0.5, 17, 34), at: [s * 11.1, 5.4, 16], c: '#dcae70' },
+        { g: B(0.7, 0.5, 34), at: [s * 10.95, 12.6, 16], c: '#efd6a4' },
+        { g: B(0.7, 1.2, 34), at: [s * 10.95, -2.4, 16], c: '#efd6a4' },
+      );
+    const w = new T.Mesh(join(W), sm);
+    w.castShadow = false;
+    g.add(w);
+  }
   const O = new T.Object3D(),
     ST = [];
   // a,b,c: how far the stone, the marble and the glass have come, each 0 to 1. o: door
